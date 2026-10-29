@@ -1,0 +1,14 @@
+services:
+  lowes-scraper:
+    build: .
+    restart: unless-stopped
+    shm_size: "2gb"            # Chrome needs more shared memory than Docker's 64 MB default
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      # Optional — set a STICKY residential proxy if Lowe's refuses your IP
+      # (datacenter ranges are refused; a verdict sticks to an IP).
+      # - LOWES_PROXY=http://user:pass@host:port
+      # - LOWES_BROWSER_PAGES=2
+      # - LOWES_STORE=0595
