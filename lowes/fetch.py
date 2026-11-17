@@ -39,7 +39,7 @@ Failure taxonomy (scraper_errors, mapped to HTTP by route_glue):
   LowesBadRequest     upstream 400                               — never retried
   LowesNotFound       unknown product / category / store / page  — never retried
 """
-import json
+import fastjson
 import os
 import sys
 import threading
@@ -54,6 +54,7 @@ import egress
 from scraper_errors import BadRequest, Blocked, NotFound, UpstreamError
 from lowes import parsers, refs
 from lowes.refs import SITE
+from scraper_utils import retry, sessions
 
 IMPERSONATE = "chrome"
 JSON_TIMEOUT = 20
@@ -93,41 +94,18 @@ _local = threading.local()
 
 
 def _session():
-    sess = getattr(_local, "session", None)
-    if sess is None:
-        from curl_cffi import requests as curl_requests
-        sess = curl_requests.Session(impersonate=IMPERSONATE)
-        proxy = config.lowes_proxy()
-        if proxy:
-            sess.proxies = {"http": proxy, "https": proxy}
-        sess.headers["accept-language"] = egress.accept_language(proxy)
-        _local.session = sess
-    return sess
+    return sessions.thread_session(_local, lambda: sessions.curl_session(
+        IMPERSONATE, proxy_fn=config.lowes_proxy, accept_language=egress.accept_language))
 
 
 def _drop_session():
-    sess = getattr(_local, "session", None)
-    _local.session = None
-    if sess is not None:
-        try:
-            sess.close()
-        except Exception:
-            pass
+    sessions.drop(_local)
 
 
 def _retrying(fn):
     """Run fn() under the shared retry policy (LowesUpstreamError only;
     NotFound / BadRequest surface immediately)."""
-    last = None
-    for attempt in range(1, config.MAX_RETRIES + 1):
-        try:
-            return fn()
-        except LowesUpstreamError as e:
-            last = e
-            _drop_session()
-            if attempt < config.MAX_RETRIES:
-                time.sleep(config.RETRY_BACKOFF * attempt)
-    raise last
+    return retry.run(fn, config, LowesUpstreamError, lambda e: _drop_session())
 
 
 def _curl_json(path, label, params=None):
@@ -148,7 +126,7 @@ def _curl_json(path, label, params=None):
         if resp.status_code != 200:
             raise LowesUpstreamError(f"HTTP {resp.status_code} on {label}")
         try:
-            payload = json.loads(text)
+            payload = fastjson.loads(text)
         except ValueError:
             raise LowesBlocked(f"non-JSON answer on {label}: {text[:120]!r}")
         if isinstance(payload, dict) and payload.get("isError"):
@@ -160,7 +138,7 @@ def _curl_json(path, label, params=None):
 
 def _rnr_error(text):
     try:
-        body = json.loads(text)
+        body = fastjson.loads(text)
     except ValueError:
         return None
     return body.get("message") if isinstance(body, dict) else None
@@ -199,7 +177,8 @@ def fetch_suggestions(term, store=None):
 # call that should land on that browser (browser_client.ExitPool), and a
 # refusal (403 / 429 / challenge page inside the page) rotates the exit.
 
-_EXITS = browser_client.ExitPool(BOX_SITE, config.lowes_browser_proxy, size=lambda: config.LOWES_BROWSER_SLOTS)
+_EXITS = browser_client.ExitPool(BOX_SITE, config.lowes_browser_proxy, size=lambda: config.LOWES_BROWSER_SLOTS,
+                                 burst=True)
 
 
 def _page_error(e):
@@ -275,7 +254,7 @@ def box_json(path, label, store=None):
     res = _box_call(label, url=SITE + path, method="GET", headers=_box_headers(store, json_answer=True))
     body, _ = _status_check(res, label)
     try:
-        return json.loads(body)
+        return fastjson.loads(body)
     except ValueError:
         raise LowesUpstreamError(f"non-JSON answer inside the box browser on {label}: {body[:120]!r}")
 

@@ -20,18 +20,10 @@ from marshmallow import ValidationError
 from schema_fields import (BaseSchema, ChoiceField, CommaListField, LimitField, PageField, PositiveInt, Price,
                            QueryField, RefField, StrippedString)
 from lowes import refs
+from scraper_utils.schema import max_length as _max_length
 
 REVIEW_MAX_PAGE = 1000      # 10 reviews a page; the site serves any offset (empty past the end)
 QUESTION_MAX_PAGE = 500
-
-
-def _max_length(n):
-    """validate.Length(max=n) that tolerates the None StrippedString returns
-    for an empty value (marshmallow runs validators on it; len(None) is a 500)."""
-    def check(value):
-        if value is not None and len(value) > n:
-            raise ValidationError(f"Longer than maximum length {n}.")
-    return check
 
 
 class ProductRefField(RefField):

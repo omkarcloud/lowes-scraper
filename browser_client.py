@@ -197,7 +197,7 @@ class ExitPool:
     """`size` Chrome pages, each on the proxy `mint()` returns (None = your
     own IP); fetch_any() runs a request on whichever page is free."""
 
-    def __init__(self, site, mint, size=1):
+    def __init__(self, site, mint, size=1, **kwargs):
         self.site = site
         self._mint = mint
         self._size = size
