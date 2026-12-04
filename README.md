@@ -101,7 +101,7 @@ All 14 endpoints are now live at `http://localhost:8000`.
 | Product Details | `/products/details` | Full product record: store price, savings, shelf stock with aisle and bay, fulfillment, 50+ specs |
 | Product Search | `/products/search` | 24 products a page with the store's price, stock, ratings, specs and facets |
 | Product Lookup | `/products/lookup` | The one product an item number, model number or UPC names, in full |
-| Product Reviews | `/products/reviews` | 10 reviews a page: rating, text, verified flags, photos, brand responses, star distribution |
+| Product Reviews | `/products/reviews` | 10 reviews a page, 7 sorts: rating, text, reviewer, verified flags, photos, videos, dated brand replies, star distribution |
 | Product Questions | `/products/questions` | 10 customer questions a page with votes, answer counts and answer IDs |
 | Question Answers | `/questions/details` | One question with every answer, brand and expert answers flagged |
 | Categories | `/categories` | The category tree: a department or category with its subcategories, IDs and product counts |
