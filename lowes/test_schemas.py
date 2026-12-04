@@ -84,6 +84,11 @@ def test_reviews_schema():
     assert load(schemas.ReviewsSchema, product="5013207487", search="")["search"] is None
     assert load(schemas.ReviewsSchema, product="5013207487", search="   ")["search"] is None
     assert "Must be one of" in rejects(schemas.ReviewsSchema, "sort", product="5013207487", sort="helpful")
+    # the seven orders of the site's own "Sort By" menu, each sent as the site's token
+    for sort, token in [("most_helpful", "helpfulness"), ("highest_rating", "highestToLowest"),
+                        ("lowest_rating", "lowestToHighest"), ("newest", "newestFirst")]:
+        assert load(schemas.ReviewsSchema, product="5013207487", sort=sort)["sort"] == sort
+        assert refs.REVIEW_SORTS[sort] == token
     rejects(schemas.ReviewsSchema, "rating", product="5013207487", rating="6")
     rejects(schemas.ReviewsSchema, "search", product="5013207487", search="x" * 101)
 

@@ -195,6 +195,11 @@ def test_reviews_page_stats_and_summary():
     text_review = next(r for r in out["reviews"] if r["text"])
     assert text_review["rating"] == 5 and text_review["author"] and text_review["date"].endswith("Z")
     assert text_review["is_verified_purchase"] is True and text_review["is_incentivized"] is True
+    # who wrote it (one id per person) and how Lowe's asked for it
+    first = out["reviews"][0]
+    assert first["author"] == "Nate" and first["author_id"] == "d7a93c2a-2fdd-5ee5-9753-985ae7d64d98"
+    assert first["campaign"] == "PPE_Sweepstakes_Store_other_Touch1_1946"
+    assert all(r["author_id"] and r["campaign"] for r in out["reviews"])
     rating_only = next((r for r in out["reviews"] + parsers.parse_reviews(load("rnr_reviews_offset10_rating1.json"))["reviews"]
                         if r["is_rating_only"]), None)
     if rating_only is not None:
@@ -211,6 +216,25 @@ def test_review_filters_photos_and_responses():
     assert with_photos and with_photos[0]["photos"][0]["link"].startswith("https://photos-us.bazaarvoice.com/")
     with_response = [r for r in filtered["reviews"] if r["responses"]]
     assert with_response and with_response[0]["responses"][0]["from"] == "Kobalt Team"
+    # every brand reply carries its own date (`submissionTime`)
+    assert with_response[0]["responses"][0]["date"] == "2025-12-07T20:45:29Z"
+    assert all(reply["date"] for r in with_response for reply in r["responses"])
+
+
+def test_review_videos_syndication_source_and_reply_date():
+    # Two pages captured 2026-12-03 over curl, the way fetch.py asks: an EGO
+    # mower (1003171264) whose syndicated reviews the page marks "From
+    # egopowerplus.com", and a Bosch dishwasher (5016138011, offset 10) with a
+    # review video and a dated brand reply.
+    syndicated = parsers.parse_reviews(load("rnr_reviews_syndicated.json"), "1003171264", 1)["reviews"]
+    from_brand = [r for r in syndicated if r["is_syndicated"]]
+    assert len(from_brand) == 9 and all(r["syndication_source"] == "egopowerplus.com" for r in from_brand)
+    assert all(r["syndication_source"] is None for r in syndicated if not r["is_syndicated"])
+    video_page = parsers.parse_reviews(load("rnr_reviews_video.json"), "5016138011", 2)["reviews"]
+    assert [link for r in video_page for link in r["videos"] or []] == [
+        "https://video.api.bazaarvoice.com/76adae37-32ae-4d65-801e-8e83d5dcd40c/video/movie.mp4"]
+    replies = [reply for r in video_page for reply in r["responses"] or []]
+    assert replies and replies[0]["from"] == "BoschAppliancesUSA" and replies[0]["date"] == "2026-11-30T20:45:42Z"
 
 
 def test_reviews_past_the_end_and_unknown_product_are_empty_pages():

@@ -49,13 +49,17 @@ SORTS = {
     "top_rated": "sortBy_highestRated",
     "newest": "sortBy_newestArrivals",
 }
-# public review sort -> /rnr/r sortBy (mostHelpful / highestRating /
-# lowestRating answer 400 isError, measured 2026-10-23)
+# public review sort -> /rnr/r sortBy: the seven tokens of the site's own
+# "Sort By" menu on a reviews page (read 2026-12-03). Other spellings
+# (mostHelpful, highestRating, lowestRating) answer 400 isError.
 REVIEW_SORTS = {
     "newest": "newestFirst",
     "oldest": "oldestFirst",
     "relevance": "relevancy",
     "photos": "photoReviews",
+    "most_helpful": "helpfulness",
+    "highest_rating": "highestToLowest",
+    "lowest_rating": "lowestToHighest",
 }
 
 PRODUCT_ID_RE = re.compile(r"^[0-9]{5,12}$")

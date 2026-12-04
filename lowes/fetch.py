@@ -249,9 +249,12 @@ def box_page(path, label, store=None, stateless_is_not_found=False):
     return state, final
 
 
-def box_json(path, label, store=None):
-    """One JSON surface as an in-page fetch -> parsed JSON."""
+def box_json(path, label, store=None, no_content=False):
+    """One JSON surface as an in-page fetch -> parsed JSON. With `no_content`,
+    a 204 (the surface holds nothing for this record) answers None."""
     res = _box_call(label, url=SITE + path, method="GET", headers=_box_headers(store, json_answer=True))
+    if no_content and int(res.get("status") or 0) == 204:
+        return None
     body, _ = _status_check(res, label)
     try:
         return fastjson.loads(body)
@@ -343,9 +346,10 @@ def fetch_group_detail(product_id, group_ids, store=None):
 
 
 def fetch_product_faq(product_id):
-    """/product-faq-svc/faq/<id> -> [{question, answer}] (the site's AI FAQ), [] when none."""
+    """/product-faq-svc/faq/<id> -> [{question, answer}] (the site's AI FAQ), [] when none:
+    the service answers 204 No Content for a product without an FAQ."""
     try:
-        payload = box_json(f"/product-faq-svc/faq/{product_id}", f"FAQ of {product_id}")
+        payload = box_json(f"/product-faq-svc/faq/{product_id}", f"FAQ of {product_id}", no_content=True)
     except (LowesNotFound, LowesBadRequest):
         return []
     return payload if isinstance(payload, list) else []

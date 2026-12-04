@@ -154,7 +154,8 @@ class ReviewsSchema(BaseSchema):
     product = ProductRefField(metadata={"description": "product id or a lowes.com product link"})
     page = PageField(max_page=REVIEW_MAX_PAGE, metadata={"description": f"1-based page of {refs.REVIEW_PAGE_SIZE} reviews"})
     sort = ChoiceField(list(refs.REVIEW_SORTS), metadata={
-        "description": "newest (the site's default), oldest, relevance, photos (reviews with photos first)"})
+        "description": "newest (the site's default), oldest, relevance, photos (reviews with photos first), "
+                       "most_helpful, highest_rating, lowest_rating"})
     rating = PositiveInt(max_value=5, metadata={"description": "only reviews with this star rating (1-5)"})
     search = ReviewTextField(required=False, load_default=None, validate=_max_length(100), metadata={
         "description": "only reviews whose text mentions this word or phrase"})

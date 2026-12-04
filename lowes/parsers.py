@@ -745,11 +745,21 @@ def _context(review, key):
     return _flag(entry.get("value")) if isinstance(entry, dict) else None
 
 
+def _video_link(video):
+    """A review video's link: Lowe's sends it as `rawUrlInput` (the mp4 on
+    video.api.bazaarvoice.com); `videoUrl` / `url` are older spellings."""
+    if not isinstance(video, dict):
+        return None
+    return video.get("rawUrlInput") or video.get("videoUrl") or video.get("url")
+
+
 def parse_review(review):
     if not isinstance(review, dict) or not review.get("id"):
         return None
+    # a brand reply is dated by its own `submissionTime`
     responses = [{"from": _text(r.get("department") or r.get("name")), "text": _text(r.get("response")),
-                  "date": _iso(r.get("date"))} for r in review.get("clientResponses") or [] if isinstance(r, dict)]
+                  "date": _iso(r.get("submissionTime") or r.get("date"))}
+                 for r in review.get("clientResponses") or [] if isinstance(r, dict)]
     verified = review.get("verifiedPurchaser")
     if verified is None:
         verified = _context(review, "VerifiedPurchaserCDV")
@@ -758,6 +768,7 @@ def parse_review(review):
         incentivized = _context(review, "IncentivizedReview")
     syndication = review.get("syndicationSourceReference") if isinstance(review.get("syndicationSourceReference"), dict) else {}
     dims = review.get("ratingDimensions") if isinstance(review.get("ratingDimensions"), dict) else None
+    author = review.get("authorReference") if isinstance(review.get("authorReference"), dict) else {}
     return {
         "id": review.get("id"),
         "product_id": str(review.get("productId")) if review.get("productId") else None,
@@ -765,19 +776,27 @@ def parse_review(review):
         "title": _text(review.get("title")),
         "text": _text(review.get("reviewText")),
         "author": _text(review.get("userNickname")),
+        # the reviewer's id at the site that collected the review: one person, one id
+        "author_id": _text(author.get("id")),
         "date": _iso(review.get("submissionTime")),
+        # how the review was asked for, in Lowe's own code: a post-purchase
+        # email ("PPE_Sweepstakes_Store_ereceipt_Touch1_0590"), the product page
+        # ("WriteAReview_PDP_DT"), order history, the app ("iOS")
+        "campaign": _text(review.get("campaignId")),
         "is_recommended": review.get("isRecommended"),
         "is_verified_purchase": bool(verified) if verified is not None else None,
         "is_incentivized": bool(incentivized) if incentivized is not None else None,
         "is_rating_only": bool(review.get("isRatingsOnly")),
         "is_syndicated": bool(review.get("isSyndicated")),
-        "syndication_source": _text(syndication.get("clientId") or syndication.get("name")),
+        # the site a syndicated review was first posted on, as the page shows it
+        # ("From egopowerplus.com"): `clientName`; syndicationSourceReference is empty
+        "syndication_source": _text(review.get("clientName") or syndication.get("clientId") or syndication.get("name")),
         "is_expert_reviewer": bool(review.get("isExpertReviewer")),
         "is_employee_reviewer": bool(review.get("isEmployeeReviewer")),
         "helpful_votes": _int(review.get("helpfulVoteCount")),
         "not_helpful_votes": _int(review.get("notHelpfulVoteCount")),
         "photos": _photos(review.get("photos")) or None,
-        "videos": [v.get("videoUrl") or v.get("url") for v in review.get("videos") or [] if isinstance(v, dict) and (v.get("videoUrl") or v.get("url"))] or None,
+        "videos": [link for link in (_video_link(v) for v in review.get("videos") or []) if link] or None,
         "sub_ratings": {k: _num(v.get("value") if isinstance(v, dict) else v) for k, v in dims.items()} if dims else None,
         "responses": responses or None,
     }
