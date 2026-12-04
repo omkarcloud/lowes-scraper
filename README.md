@@ -17,7 +17,7 @@ Lowe's Scraper is a **free and open-source** scraper that gets you **unlimited**
   "item_number": "5220845",
   "model_number": "DCD793D1",
   "upc": "885911904919",
-  "name": "DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Batteries Included, and Charger Included",
+  "name": "DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Battery and Charger Included",
   "brand": "DEWALT",
   "link": "https://www.lowes.com/pd/DEWALT-20-volt-Max-Brushless-Drill-1-Battery-Included-Charger-Included-and-Soft-Bag-included/5014148635",
   "highlights": [
@@ -28,17 +28,17 @@ Lowe's Scraper is a **free and open-source** scraper that gets you **unlimited**
   "videos": [{ "title": "Product Marketing Video", "duration_seconds": 32 }],
   "has_360_view": true,
   "rating": 4.5,
-  "review_count": 791,
+  "review_count": 858,
   "price": { "amount": 99, "was": null, "savings": null, "is_on_sale": false, "currency": "USD" },
   "store": { "number": "0595", "name": "Mooresville Lowe's", "city": "Mooresville", "state": "NC", "zip": "28117" },
   "is_in_stock": true,
-  "store_quantity": 33,
-  "network_quantity": 85,
-  "store_location": { "aisle": "15", "bay": "ENDCAP FRONT" },
+  "store_quantity": 35,
+  "network_quantity": 57,
+  "store_location": { "aisle": "69", "bay": "1" },
   "fulfillment": {
-    "shipping": { "is_available": true, "quantity": 46, "lead_time_days": 1, "earliest_date": "2026-10-30" },
-    "pickup": { "is_available": false, "quantity": 33, "earliest_date": "2026-10-29" },
-    "delivery": { "is_available": true, "lead_time_days": 1, "earliest_date": "2026-10-29" }
+    "shipping": { "is_available": true, "quantity": 68, "lead_time_days": 2, "earliest_date": "2026-12-05" },
+    "pickup": { "is_available": false, "quantity": 35, "earliest_date": "2026-12-04" },
+    "delivery": { "is_available": true, "lead_time_days": 2, "earliest_date": "2026-12-04" }
   },
   "promotions": [{ "label": "Free Delivery", "name": "Free Parcel Shipping $25 Guest Customers - UPS" }],
   "key_specs": [{ "name": "Cordless", "value": "Yes" }, { "name": "Brushless", "value": "Yes" }],
@@ -78,15 +78,15 @@ curl "http://localhost:8000/products/details?product=5014148635"
   "id": "5014148635",
   "item_number": "5220845",
   "model_number": "DCD793D1",
-  "name": "DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Batteries Included, and Charger Included",
+  "name": "DEWALT 20-volt Max 1/2-in Keyless Brushless Cordless Drill 1 -Battery and Charger Included",
   "brand": "DEWALT",
   "rating": 4.5,
-  "review_count": 791,
+  "review_count": 858,
   "price": { "amount": 99, "is_on_sale": false, "currency": "USD" },
   "store": { "number": "0595", "name": "Mooresville Lowe's", "city": "Mooresville", "state": "NC" },
   "is_in_stock": true,
-  "store_quantity": 33,
-  "store_location": { "aisle": "15", "bay": "ENDCAP FRONT" }
+  "store_quantity": 35,
+  "store_location": { "aisle": "69", "bay": "1" }
 }
 ```
 
